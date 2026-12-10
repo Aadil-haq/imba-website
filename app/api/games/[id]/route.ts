@@ -48,8 +48,8 @@ export async function PATCH(
     const game = await prisma.game.update({
       where: { id },
       data: {
-        homeScore: body.homeScore !== undefined ? Number(body.homeScore) : undefined,
-        awayScore: body.awayScore !== undefined ? Number(body.awayScore) : undefined,
+        homeScore: body.homeScore !== undefined ? (body.homeScore === null ? null : Number(body.homeScore)) : undefined,
+        awayScore: body.awayScore !== undefined ? (body.awayScore === null ? null : Number(body.awayScore)) : undefined,
         played: body.played !== undefined ? body.played : undefined,
         forfeit: body.forfeit !== undefined ? body.forfeit : undefined,
         date: body.date ? new Date(body.date) : undefined,
