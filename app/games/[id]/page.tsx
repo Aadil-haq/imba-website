@@ -83,7 +83,7 @@ export default async function GamePage({ params }: { params: Promise<{ id: strin
   const pct = (made: number, att: number) => att > 0 ? `${(made / att * 100).toFixed(1)}%` : '—'
   const is35 = /35\+/.test(game.homeTeam.league || '')
 
-  type TotalsT = { points:number;rebounds:number;assists:number;steals:number;blocks:number;fouls:number;twoPtMade:number;twoPtAtt:number;threeMade:number;threeAtt:number;ftMade:number;ftAtt:number }
+  type TotalsT = { points:number;rebounds:number;assists:number;steals:number;blocks:number;turnovers:number;fouls:number;twoPtMade:number;twoPtAtt:number;threeMade:number;threeAtt:number;ftMade:number;ftAtt:number }
   type BoxCol = { label: string; cell: (s: typeof homeStats[0]) => React.ReactNode; total: (t: TotalsT) => React.ReactNode; highlight?: boolean; dimTotal?: boolean }
 
   const ts = (pts: number, fga: number, fta: number) => {
@@ -97,6 +97,7 @@ export default async function GamePage({ params }: { params: Promise<{ id: strin
     { label: 'AST', cell: s => s.assists ?? 0, total: t => t.assists },
     { label: 'STL', cell: s => s.steals ?? 0, total: t => t.steals },
     { label: 'BLK', cell: s => s.blocks ?? 0, total: t => t.blocks },
+    { label: 'TO',  dimTotal: true, cell: s => (s.turnovers ?? 0), total: t => t.turnovers },
     { label: 'PF',  dimTotal: true, cell: s => (s.fouls ?? 0), total: t => t.fouls },
   ]
 
@@ -148,13 +149,14 @@ export default async function GamePage({ params }: { params: Promise<{ id: strin
       steals: acc.steals + (s.steals ?? 0),
       blocks: acc.blocks + (s.blocks ?? 0),
       fouls: acc.fouls + (s.fouls ?? 0),
+      turnovers: acc.turnovers + (s.turnovers ?? 0),
       twoPtMade: acc.twoPtMade + (s.twoPtMade ?? 0),
       twoPtAtt: acc.twoPtAtt + (s.twoPtAtt ?? 0),
       threeMade: acc.threeMade + (s.threeMade ?? 0),
       threeAtt: acc.threeAtt + (s.threeAtt ?? 0),
       ftMade: acc.ftMade + (s.ftMade ?? 0),
       ftAtt: acc.ftAtt + (s.ftAtt ?? 0),
-    }), { points:0, rebounds:0, assists:0, steals:0, blocks:0, fouls:0, twoPtMade:0, twoPtAtt:0, threeMade:0, threeAtt:0, ftMade:0, ftAtt:0 })
+    }), { points:0, rebounds:0, assists:0, steals:0, blocks:0, fouls:0, turnovers:0, twoPtMade:0, twoPtAtt:0, threeMade:0, threeAtt:0, ftMade:0, ftAtt:0 })
 
     return (
       <div style={{ marginBottom: '32px' }}>

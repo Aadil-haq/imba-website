@@ -219,6 +219,22 @@ function BoxScoreModal({ gameId, onClose }: { gameId: string; onClose: () => voi
             No player stats recorded for this game
           </div>
         )}
+
+        {!loading && box && (
+          <div style={{ borderTop: '1px solid #2a2a2a', padding: '14px 24px', display: 'flex', justifyContent: 'center', backgroundColor: '#0d0d0d', borderRadius: '0 0 16px 16px' }}>
+            <Link
+              href={`/games/${gameId}`}
+              style={{
+                display: 'inline-flex', alignItems: 'center', gap: '6px',
+                backgroundColor: '#1a1a1a', border: '1px solid #333', borderRadius: '8px',
+                padding: '10px 24px', color: '#4A9FE3', fontSize: '13px', fontWeight: 700,
+                textDecoration: 'none', letterSpacing: '0.03em',
+              }}
+            >
+              Show All Stats →
+            </Link>
+          </div>
+        )}
       </div>
     </div>
   )
