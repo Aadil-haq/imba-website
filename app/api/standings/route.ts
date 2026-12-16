@@ -19,13 +19,13 @@ export async function GET(request: Request) {
       include: {
         homeGames: {
           where: gameWhere as any,
-          select: { homeScore: true, awayScore: true, date: true, forfeit: true, label: true },
+          select: { homeScore: true, awayScore: true, date: true, forfeit: true, label: true, awayTeamId: true },
           orderBy: { date: 'asc' },
           take: 500,
         },
         awayGames: {
           where: gameWhere as any,
-          select: { homeScore: true, awayScore: true, date: true, forfeit: true, label: true },
+          select: { homeScore: true, awayScore: true, date: true, forfeit: true, label: true, homeTeamId: true },
           orderBy: { date: 'asc' },
           take: 500,
         },
@@ -39,6 +39,7 @@ export async function GET(request: Request) {
         let pointsFor = 0
         let pointsAgainst = 0
         const gameResults: { result: string; date: Date }[] = []
+        const h2h: Record<string, number> = {} // opponentId -> wins vs that opponent
 
         team.homeGames.forEach((g) => {
           if (g.homeScore !== null && g.awayScore !== null) {
@@ -52,8 +53,9 @@ export async function GET(request: Request) {
             }
             pointsFor += g.homeScore
             pointsAgainst += g.awayScore
-            gameResults.push({ result: g.homeScore > g.awayScore ? 'W' : 'L', date: g.date })
-            if (g.homeScore > g.awayScore) wins++
+            const won = g.homeScore > g.awayScore
+            gameResults.push({ result: won ? 'W' : 'L', date: g.date })
+            if (won) { wins++; h2h[g.awayTeamId] = (h2h[g.awayTeamId] ?? 0) + 1 }
             else losses++
           }
         })
@@ -70,8 +72,9 @@ export async function GET(request: Request) {
             }
             pointsFor += g.awayScore
             pointsAgainst += g.homeScore
-            gameResults.push({ result: g.awayScore > g.homeScore ? 'W' : 'L', date: g.date })
-            if (g.awayScore > g.homeScore) wins++
+            const won = g.awayScore > g.homeScore
+            gameResults.push({ result: won ? 'W' : 'L', date: g.date })
+            if (won) { wins++; h2h[g.homeTeamId] = (h2h[g.homeTeamId] ?? 0) + 1 }
             else losses++
           }
         })
@@ -112,6 +115,7 @@ export async function GET(request: Request) {
           diff: pointsFor - pointsAgainst,
           streak: streak > 0 ? `${streakType}${streak}` : '-',
           last5: recent.join(''),
+          h2h,
         }
       })
       .filter(Boolean)
@@ -119,6 +123,10 @@ export async function GET(request: Request) {
     standings.sort((a, b) => {
       const pctDiff = parseFloat(b!.pct) - parseFloat(a!.pct)
       if (pctDiff !== 0) return pctDiff
+      // Head-to-head tiebreaker: wins vs opponent
+      const aWinsVsB = a!.h2h[b!.teamId] ?? 0
+      const bWinsVsA = b!.h2h[a!.teamId] ?? 0
+      if (aWinsVsB !== bWinsVsA) return bWinsVsA - aWinsVsB
       return b!.diff - a!.diff
     })
 
